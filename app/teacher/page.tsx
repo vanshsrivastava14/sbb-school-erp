@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { getSession } from "@/lib/auth/session";
-import { getDb, getTeacherAssignments, getClassSubjects } from "@/lib/db/store";
+import { unstable_noStore as noStore } from "next/cache";
+import { getVerifiedSession } from "@/lib/auth/active-session";
+import { getDb, getTeacherAssignments, invalidateDbCache } from "@/lib/db/store";
 import {
   Users,
   ClipboardEdit,
@@ -12,8 +13,13 @@ import {
   Sparkles,
 } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export default async function TeacherDashboardPage() {
-  const session = await getSession();
+  noStore();
+  invalidateDbCache();
+  const session = await getVerifiedSession();
   const db = await getDb();
   const currentSession = db.academicSessions.find((s) => s.isCurrent)?.name || "2025-2026";
 

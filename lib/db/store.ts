@@ -33,7 +33,10 @@ import {
   syncMarksToSupabase,
   syncReportCardsToSupabase,
   syncStudentToSupabase,
+  syncStudentsBatchToSupabase,
   syncClassToSupabase,
+  syncClassSubjectToSupabase,
+  syncAuditLogToSupabase,
   syncTeacherAssignmentToSupabase,
   syncUserToSupabase,
   deleteUserFromSupabase,
@@ -295,6 +298,8 @@ export async function addClassSubject(cs: ClassSubject): Promise<ClassSubject> {
   } else {
     db.classSubjects.push(cs);
   }
+  await syncClassSubjectToSupabase(cs);
+  invalidateDbCache();
   await saveDb(db);
   return cs;
 }
@@ -455,6 +460,9 @@ export async function getStudentByAdmissionNo(admNo: string): Promise<Student | 
 }
 
 export async function createStudent(student: Student): Promise<Student> {
+  if (isSupabaseConfigured) {
+    invalidateDbCache();
+  }
   const db = await getDb();
   // Ensure admission number is unique
   if (db.students.some((s) => s.admissionNo.toLowerCase() === student.admissionNo.toLowerCase().trim())) {
@@ -462,57 +470,89 @@ export async function createStudent(student: Student): Promise<Student> {
   }
   const actualSectionId = db.sections.find((s) => s.classId === student.classId)?.id || student.sectionId;
   const studentToSave = { ...student, sectionId: actualSectionId };
+  await syncStudentToSupabase(studentToSave);
   db.students.push(studentToSave);
+  invalidateDbCache();
   await saveDb(db);
-  syncStudentToSupabase(studentToSave).catch(console.error);
   return studentToSave;
 }
 
 export async function updateStudent(id: string, updates: Partial<Student>): Promise<Student> {
+  if (isSupabaseConfigured) {
+    invalidateDbCache();
+  }
   const db = await getDb();
   const idx = db.students.findIndex((s) => s.id === id);
   if (idx === -1) throw new Error("Student not found");
-  
+
   // If changing admissionNo, check duplicate
-  if (updates.admissionNo && updates.admissionNo !== db.students[idx].admissionNo) {
+  if (updates.admissionNo && updates.admissionNo.toLowerCase().trim() !== db.students[idx].admissionNo.toLowerCase().trim()) {
     if (db.students.some((s) => s.id !== id && s.admissionNo.toLowerCase() === updates.admissionNo?.toLowerCase().trim())) {
       throw new Error(`Admission No ${updates.admissionNo} is already assigned to another student.`);
     }
   }
 
-  db.students[idx] = { ...db.students[idx], ...updates };
+  const targetClassId = updates.classId || db.students[idx].classId;
+  const resolvedSectionId =
+    updates.classId && updates.classId !== db.students[idx].classId
+      ? db.sections.find((s) => s.classId === targetClassId)?.id || db.students[idx].sectionId
+      : updates.sectionId || db.students[idx].sectionId;
+
+  const updatedStudent: Student = {
+    ...db.students[idx],
+    ...updates,
+    sectionId: resolvedSectionId,
+  };
+
+  await syncStudentToSupabase(updatedStudent);
+  db.students[idx] = updatedStudent;
+  invalidateDbCache();
   await saveDb(db);
-  syncStudentToSupabase(db.students[idx]).catch(console.error);
   return db.students[idx];
 }
 
 export async function deleteOrArchiveStudent(id: string): Promise<void> {
+  if (isSupabaseConfigured) {
+    invalidateDbCache();
+  }
   const db = await getDb();
   const student = db.students.find((s) => s.id === id);
   if (student) {
     student.isActive = false;
+    await syncStudentToSupabase(student);
+    invalidateDbCache();
     await saveDb(db);
   }
 }
 
 export async function bulkImportStudents(newStudents: Student[]): Promise<{ imported: number; updated: number }> {
+  if (isSupabaseConfigured) {
+    invalidateDbCache();
+  }
   const db = await getDb();
   let imported = 0;
   let updated = 0;
+  const affected: Student[] = [];
 
   for (const stu of newStudents) {
+    const actualSectionId = db.sections.find((s) => s.classId === stu.classId)?.id || stu.sectionId;
+    const normalizedStu = { ...stu, sectionId: actualSectionId };
     const existingIndex = db.students.findIndex(
-      (s) => s.admissionNo.toLowerCase() === stu.admissionNo.toLowerCase().trim()
+      (s) => s.admissionNo.toLowerCase() === normalizedStu.admissionNo.toLowerCase().trim()
     );
     if (existingIndex >= 0) {
-      db.students[existingIndex] = { ...db.students[existingIndex], ...stu };
+      db.students[existingIndex] = { ...db.students[existingIndex], ...normalizedStu };
+      affected.push(db.students[existingIndex]);
       updated++;
     } else {
-      db.students.push(stu);
+      db.students.push(normalizedStu);
+      affected.push(normalizedStu);
       imported++;
     }
   }
 
+  await syncStudentsBatchToSupabase(affected);
+  invalidateDbCache();
   await saveDb(db);
   return { imported, updated };
 }
@@ -872,6 +912,7 @@ export async function logAudit(
   if (db.auditLogs.length > 1000) {
     db.auditLogs = db.auditLogs.slice(0, 1000);
   }
+  await syncAuditLogToSupabase(log);
   await saveDb(db);
 }
 

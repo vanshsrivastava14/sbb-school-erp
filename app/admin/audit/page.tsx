@@ -1,7 +1,13 @@
-import { getAuditLogs } from "@/lib/db/store";
-import { History, Shield, Clock } from "lucide-react";
+import { unstable_noStore as noStore } from "next/cache";
+import { getAuditLogs, invalidateDbCache } from "@/lib/db/store";
+import { Shield } from "lucide-react";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function AdminAuditPage() {
+  noStore();
+  invalidateDbCache();
   const logs = await getAuditLogs();
 
   return (

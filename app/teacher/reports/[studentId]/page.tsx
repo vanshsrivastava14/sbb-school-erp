@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { getSession } from "@/lib/auth/session";
+import { unstable_noStore as noStore } from "next/cache";
+import { getVerifiedSession } from "@/lib/auth/active-session";
 import {
   getDb,
   getStudentById,
@@ -8,9 +9,14 @@ import {
   getMarksForStudent,
   getReportCard,
   getCurrentAcademicSession,
+  getTeacherAssignments,
+  invalidateDbCache,
 } from "@/lib/db/store";
 import { ReportCard, AcademicSession } from "@/lib/db/types";
 import OfficialReportCard from "@/components/report-card/OfficialReportCard";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function TeacherStudentReportPage({
   params,
@@ -19,12 +25,25 @@ export default async function TeacherStudentReportPage({
   params: Promise<{ studentId: string }>;
   searchParams: Promise<{ sessionId?: string }>;
 }) {
-  const session = await getSession();
+  noStore();
+  invalidateDbCache();
+  const session = await getVerifiedSession();
+  if (!session) {
+    notFound();
+  }
+
   const { studentId } = await params;
   const { sessionId } = await searchParams;
   const student = await getStudentById(studentId);
   if (!student) {
     notFound();
+  }
+
+  if (session.role !== "admin") {
+    const assignments = await getTeacherAssignments(session.userId);
+    if (!assignments.some((a) => a.classId === student.classId)) {
+      notFound();
+    }
   }
 
   const db = await getDb();
@@ -55,7 +74,7 @@ export default async function TeacherStudentReportPage({
       coScholasticSubjects={coScholasticSubjects}
       marks={marks}
       reportCard={reportCard}
-      teacherName={session?.fullName || "Swati"}
+      teacherName={session.fullName || "Class Teacher"}
       backHref="/teacher/reports"
     />
   );

@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getSession, createSessionCookie } from "@/lib/auth/session";
+import { createSessionCookie } from "@/lib/auth/session";
+import { getVerifiedSession } from "@/lib/auth/active-session";
 import {
   createUser,
   updateUser,
@@ -19,8 +20,8 @@ import { hashPassword, verifyPassword } from "@/lib/auth/passwords";
 import { User, UserRole, TeacherAssignment } from "@/lib/db/types";
 
 export async function createTeacherAction(formData: FormData) {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getVerifiedSession("admin");
+  if (!session) {
     return { error: "Unauthorized." };
   }
 
@@ -79,8 +80,8 @@ export async function createTeacherAction(formData: FormData) {
 }
 
 export async function assignTeacherAction(formData: FormData) {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getVerifiedSession("admin");
+  if (!session) {
     return { error: "Unauthorized." };
   }
 
@@ -125,8 +126,8 @@ export async function assignTeacherAction(formData: FormData) {
 }
 
 export async function updateAdminCredentialsAction(formData: FormData) {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getVerifiedSession("admin");
+  if (!session) {
     return { error: "Unauthorized." };
   }
 
@@ -207,8 +208,8 @@ export async function updateAdminCredentialsAction(formData: FormData) {
 }
 
 export async function updateTeacherAction(formData: FormData) {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getVerifiedSession("admin");
+  if (!session) {
     return { error: "Unauthorized." };
   }
 
@@ -288,8 +289,8 @@ export async function updateTeacherAction(formData: FormData) {
 }
 
 export async function deleteTeacherAction(formData: FormData) {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getVerifiedSession("admin");
+  if (!session) {
     return { error: "Unauthorized." };
   }
 
@@ -338,8 +339,8 @@ export async function deleteTeacherAction(formData: FormData) {
 }
 
 export async function removeTeacherAssignmentAction(formData: FormData) {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getVerifiedSession("admin");
+  if (!session) {
     return { error: "Unauthorized." };
   }
 

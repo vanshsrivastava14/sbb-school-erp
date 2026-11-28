@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth/session";
+import { getVerifiedSession } from "@/lib/auth/active-session";
 import { getCurrentAcademicSession } from "@/lib/db/store";
 import TeacherShell from "@/components/layout/TeacherShell";
 
@@ -8,7 +8,7 @@ export default async function TeacherLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getSession();
+  const session = await getVerifiedSession();
   if (!session) {
     redirect("/login");
   }

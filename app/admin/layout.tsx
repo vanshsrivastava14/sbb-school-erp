@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth/session";
+import { getVerifiedSession } from "@/lib/auth/active-session";
 import { getCurrentAcademicSession } from "@/lib/db/store";
 import AdminShell from "@/components/layout/AdminShell";
 
@@ -8,9 +8,12 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getVerifiedSession();
+  if (!session) {
     redirect("/login");
+  }
+  if (session.role !== "admin") {
+    redirect("/teacher");
   }
 
   const currentSession = await getCurrentAcademicSession();

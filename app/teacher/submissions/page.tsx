@@ -1,17 +1,29 @@
-import { getSession } from "@/lib/auth/session";
-import { getDb, getTeacherAssignments } from "@/lib/db/store";
-import { Send, Clock, CheckCircle2, AlertCircle } from "lucide-react";
+import { unstable_noStore as noStore } from "next/cache";
+import { getVerifiedSession } from "@/lib/auth/active-session";
+import { getDb, getTeacherAssignments, invalidateDbCache } from "@/lib/db/store";
+import { Clock, CheckCircle2, AlertCircle } from "lucide-react";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function TeacherSubmissionsPage() {
-  const session = await getSession();
+  noStore();
+  invalidateDbCache();
+  const session = await getVerifiedSession();
   const db = await getDb();
   const assignments = await getTeacherAssignments(session?.userId);
   const classIds = new Set(assignments.map((a) => a.classId));
-  if (classIds.size === 0 && session?.role === "teacher") {
-    classIds.add("class-lkg");
+  if (session?.role === "admin") {
+    db.classes.forEach((c) => classIds.add(c.id));
   }
 
-  const marks = db.marks.filter((m) => m.enteredByTeacherId === session?.userId || classIds.has(m.studentId));
+  const assignedStudentIds = new Set(
+    db.students.filter((s) => s.isActive && classIds.has(s.classId)).map((s) => s.id)
+  );
+
+  const marks = db.marks.filter(
+    (m) => m.enteredByTeacherId === session?.userId || assignedStudentIds.has(m.studentId)
+  );
   const draftCount = marks.filter((m) => m.status === "draft").length;
   const submittedCount = marks.filter((m) => m.status === "submitted").length;
   const publishedCount = marks.filter((m) => m.status === "published" || m.status === "approved").length;

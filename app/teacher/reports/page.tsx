@@ -1,26 +1,44 @@
 import Link from "next/link";
-import { getSession } from "@/lib/auth/session";
-import { getClasses, getDb, getTeacherAssignments, getCurrentAcademicSession } from "@/lib/db/store";
+import { unstable_noStore as noStore } from "next/cache";
+import { getVerifiedSession } from "@/lib/auth/active-session";
+import { getDb, getTeacherAssignments, getCurrentAcademicSession, invalidateDbCache } from "@/lib/db/store";
 import { FileText, Eye, Printer, Award, Layers } from "lucide-react";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function TeacherReportsListPage({
   searchParams,
 }: {
   searchParams: Promise<{ classId?: string }>;
 }) {
-  const session = await getSession();
+  noStore();
+  invalidateDbCache();
+  const session = await getVerifiedSession();
   const db = await getDb();
   const currentSession = await getCurrentAcademicSession();
   const params = await searchParams;
 
   const assignments = await getTeacherAssignments(session?.userId);
   const classIds = new Set(assignments.map((a) => a.classId));
-  if (classIds.size === 0 && session?.role === "teacher") {
-    classIds.add("class-lkg");
+  if (session?.role === "admin") {
+    db.classes.forEach((c) => classIds.add(c.id));
   }
 
   const assignedClasses = db.classes.filter((c) => classIds.has(c.id));
-  const selectedClassId = params.classId || assignedClasses[0]?.id || "class-lkg";
+  if (assignedClasses.length === 0) {
+    return (
+      <div className="bg-white rounded-xl border border-slate-200 p-8 text-center shadow-xs">
+        <h1 className="text-base font-bold text-[#0f2537] font-serif">No Assigned Classes</h1>
+        <p className="text-xs text-slate-500 mt-1">
+          You have not been assigned to any class yet. Please contact the School Administrator.
+        </p>
+      </div>
+    );
+  }
+
+  const requestedClassId = params.classId && classIds.has(params.classId) ? params.classId : undefined;
+  const selectedClassId = requestedClassId || assignedClasses[0]?.id || "";
 
   const students = db.students.filter((s) => s.isActive && s.classId === selectedClassId);
   const reportCards = db.reportCards.filter((rc) => rc.academicSessionId === currentSession.id);

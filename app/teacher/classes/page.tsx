@@ -1,15 +1,21 @@
 import Link from "next/link";
-import { getSession } from "@/lib/auth/session";
-import { getDb, getTeacherAssignments } from "@/lib/db/store";
-import { Users, ClipboardEdit, FileText, ArrowRight, Layers } from "lucide-react";
+import { unstable_noStore as noStore } from "next/cache";
+import { getVerifiedSession } from "@/lib/auth/active-session";
+import { getDb, getTeacherAssignments, invalidateDbCache } from "@/lib/db/store";
+import { ClipboardEdit, FileText } from "lucide-react";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function TeacherClassesPage() {
-  const session = await getSession();
+  noStore();
+  invalidateDbCache();
+  const session = await getVerifiedSession();
   const db = await getDb();
   const assignments = await getTeacherAssignments(session?.userId);
   const classIds = new Set(assignments.map((a) => a.classId));
-  if (classIds.size === 0 && session?.role === "teacher") {
-    classIds.add("class-lkg");
+  if (session?.role === "admin") {
+    db.classes.forEach((c) => classIds.add(c.id));
   }
 
   const assignedClasses = db.classes.filter((c) => classIds.has(c.id));
@@ -23,6 +29,14 @@ export default async function TeacherClassesPage() {
         </p>
       </div>
 
+      {assignedClasses.length === 0 ? (
+        <div className="bg-white rounded-xl border border-slate-200 p-8 text-center shadow-xs">
+          <p className="text-sm font-bold text-slate-700">No Classes Assigned Yet</p>
+          <p className="text-xs text-slate-500 mt-1">
+            Contact the School Administrator to assign you as a Class Teacher or Subject Faculty.
+          </p>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {assignedClasses.map((cls) => {
           const students = db.students.filter((s) => s.classId === cls.id && s.isActive);
@@ -85,6 +99,7 @@ export default async function TeacherClassesPage() {
           );
         })}
       </div>
+      )}
     </div>
   );
 }

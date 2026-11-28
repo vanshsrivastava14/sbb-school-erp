@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getSession } from "@/lib/auth/session";
+import { getVerifiedSession } from "@/lib/auth/active-session";
 import {
   createClass,
   addClassSubject,
@@ -22,8 +22,8 @@ export interface ClassActionResult {
  * Admin creates a new class
  */
 export async function createClassAction(formData: FormData): Promise<ClassActionResult> {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getVerifiedSession("admin");
+  if (!session) {
     return { error: "Unauthorized. Admin privileges required." };
   }
 
@@ -107,8 +107,8 @@ export async function createClassAction(formData: FormData): Promise<ClassAction
  * Assign or change the primary class teacher for a class
  */
 export async function assignClassTeacherAction(formData: FormData): Promise<ClassActionResult> {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getVerifiedSession("admin");
+  if (!session) {
     return { error: "Unauthorized." };
   }
 
@@ -145,8 +145,8 @@ export async function assignClassTeacherAction(formData: FormData): Promise<Clas
  * Add a subject to a class
  */
 export async function addClassSubjectAction(formData: FormData): Promise<ClassActionResult> {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getVerifiedSession("admin");
+  if (!session) {
     return { error: "Unauthorized." };
   }
 

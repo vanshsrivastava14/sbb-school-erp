@@ -3,7 +3,7 @@
 import fs from "fs";
 import path from "path";
 import { revalidatePath } from "next/cache";
-import { getSession } from "@/lib/auth/session";
+import { getVerifiedSession } from "@/lib/auth/active-session";
 import {
   getDb,
   createStudent,
@@ -29,8 +29,8 @@ export interface StudentActionResult {
  * One-click import from the official school dataset in reference/student data.xlsx
  */
 export async function importReferenceDatasetAction(): Promise<StudentActionResult> {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getVerifiedSession("admin");
+  if (!session) {
     return { error: "Unauthorized. Admin privileges required." };
   }
 
@@ -73,8 +73,8 @@ export async function importReferenceDatasetAction(): Promise<StudentActionResul
  * Import custom uploaded Excel/CSV file
  */
 export async function uploadStudentsAction(formData: FormData): Promise<StudentActionResult> {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getVerifiedSession("admin");
+  if (!session) {
     return { error: "Unauthorized." };
   }
 
@@ -118,8 +118,8 @@ export async function uploadStudentsAction(formData: FormData): Promise<StudentA
  * Create a single student record
  */
 export async function createStudentAction(formData: FormData): Promise<StudentActionResult> {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getVerifiedSession("admin");
+  if (!session) {
     return { error: "Unauthorized." };
   }
 
@@ -185,23 +185,33 @@ export async function createStudentAction(formData: FormData): Promise<StudentAc
  * Update an existing student record
  */
 export async function updateStudentAction(studentId: string, formData: FormData): Promise<StudentActionResult> {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getVerifiedSession("admin");
+  if (!session) {
     return { error: "Unauthorized." };
+  }
+
+  const admissionNo = (formData.get("admissionNo") as string)?.trim();
+  const studentName = (formData.get("studentName") as string)?.trim().toUpperCase();
+  const fatherName = (formData.get("fatherName") as string)?.trim().toUpperCase();
+  const motherName = (formData.get("motherName") as string)?.trim().toUpperCase();
+  const classId = (formData.get("classId") as string)?.trim();
+
+  if (!admissionNo || !studentName || !fatherName || !motherName || !classId) {
+    return { error: "Admission No, Student Name, Father Name, Mother Name, and Class are required." };
   }
 
   try {
     const updates: Partial<Student> = {
-      admissionNo: (formData.get("admissionNo") as string)?.trim(),
+      admissionNo,
       rollNo: Number(formData.get("rollNo")) || 1,
-      studentName: (formData.get("studentName") as string)?.trim().toUpperCase(),
-      fatherName: (formData.get("fatherName") as string)?.trim().toUpperCase(),
-      motherName: (formData.get("motherName") as string)?.trim().toUpperCase(),
+      studentName,
+      fatherName,
+      motherName,
       mobile: (formData.get("mobile") as string)?.trim(),
       address: (formData.get("address") as string)?.trim().toUpperCase(),
       dob: (formData.get("dob") as string)?.trim(),
       gender: (formData.get("gender") as "M" | "F" | "Other") || "M",
-      classId: (formData.get("classId") as string),
+      classId,
     };
 
     const updated = await updateStudent(studentId, updates);
@@ -226,22 +236,26 @@ export async function updateStudentAction(studentId: string, formData: FormData)
  * Archive student record
  */
 export async function archiveStudentAction(studentId: string): Promise<StudentActionResult> {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getVerifiedSession("admin");
+  if (!session) {
     return { error: "Unauthorized." };
   }
 
-  await deleteOrArchiveStudent(studentId);
-  await logAudit(
-    session.userId,
-    session.fullName,
-    "ARCHIVE_STUDENT",
-    "students",
-    studentId,
-    `Archived student ID: ${studentId}`
-  );
+  try {
+    await deleteOrArchiveStudent(studentId);
+    await logAudit(
+      session.userId,
+      session.fullName,
+      "ARCHIVE_STUDENT",
+      "students",
+      studentId,
+      `Archived student ID: ${studentId}`
+    );
 
-  revalidatePath("/admin/students");
-  revalidatePath("/admin");
-  return { success: true, message: "Student record archived." };
+    revalidatePath("/admin/students");
+    revalidatePath("/admin");
+    return { success: true, message: "Student record archived." };
+  } catch (err: any) {
+    return { error: err.message || "Failed to archive student." };
+  }
 }

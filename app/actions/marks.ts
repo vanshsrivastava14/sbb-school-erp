@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getSession } from "@/lib/auth/session";
+import { getVerifiedSession } from "@/lib/auth/active-session";
 import {
+  getDb,
+  getTeacherAssignments,
   saveMarksEntries,
   submitClassMarks,
   approveClassMarks,
@@ -33,9 +35,68 @@ export async function saveMarksAction(
     status: "draft" | "submitted" | "approved";
   }[]
 ): Promise<MarksActionResult> {
-  const session = await getSession();
+  const session = await getVerifiedSession();
   if (!session) {
     return { error: "Please log in." };
+  }
+
+  if (!Array.isArray(entries) || entries.length === 0) {
+    return { error: "No marks entries provided." };
+  }
+
+  const db = await getDb();
+
+  // Enforce class/subject authorization for teachers and lock approved/published marks from teacher edits
+  if (session.role !== "admin") {
+    const assignments = await getTeacherAssignments(session.userId);
+    for (const entry of entries) {
+      const student = db.students.find((s) => s.id === entry.studentId && s.isActive);
+      if (!student) {
+        return { error: "Target student record not found." };
+      }
+
+      const classAssignments = assignments.filter((a) => a.classId === student.classId);
+      const hasClassAccess = classAssignments.some(
+        (a) => a.isClassTeacher || !a.subjectId || a.subjectId === entry.subjectId
+      );
+      if (!hasClassAccess) {
+        return { error: "Unauthorized: You are not assigned to enter marks for this class or subject." };
+      }
+
+      const existing = db.marks.find(
+        (m) =>
+          m.studentId === entry.studentId &&
+          m.subjectId === entry.subjectId &&
+          m.academicSessionId === entry.academicSessionId
+      );
+      if (existing && (existing.status === "approved" || existing.status === "published")) {
+        return { error: "Marks are already approved/published and locked. Contact an administrator to modify." };
+      }
+    }
+  }
+
+  // Validate mark bounds against class subject maximums
+  for (const entry of entries) {
+    const student = db.students.find((s) => s.id === entry.studentId);
+    if (!student) continue;
+    const cs = db.classSubjects.find(
+      (c) => c.classId === student.classId && c.subjectId === entry.subjectId
+    );
+    if (cs) {
+      const checks: [number | null | undefined, number, string][] = [
+        [entry.ut1Marks, cs.maxUt1, "UT1"],
+        [entry.halfYearlyMarks, cs.maxHalfYearly, "Half-Yearly"],
+        [entry.ut2Marks, cs.maxUt2, "UT2"],
+        [entry.annualMarks, cs.maxAnnual, "Annual"],
+      ];
+      for (const [val, max, label] of checks) {
+        if (val !== undefined && val !== null) {
+          if (Number.isNaN(val) || val < 0 || val > max) {
+            return { error: `Invalid ${label} marks (${val}). Must be between 0 and ${max}.` };
+          }
+        }
+      }
+    }
   }
 
   const sanitizedEntries = entries.map((e) => ({
@@ -73,9 +134,16 @@ export async function submitClassMarksAction(
   classId: string,
   sectionId: string
 ): Promise<MarksActionResult> {
-  const session = await getSession();
+  const session = await getVerifiedSession();
   if (!session) {
     return { error: "Unauthorized." };
+  }
+
+  if (session.role !== "admin") {
+    const assignments = await getTeacherAssignments(session.userId);
+    if (!assignments.some((a) => a.classId === classId)) {
+      return { error: "Unauthorized: You are not assigned to this class." };
+    }
   }
 
   const currentSession = await getCurrentAcademicSession();
@@ -108,8 +176,8 @@ export async function approveClassMarksAction(
   classId: string,
   sectionId: string
 ): Promise<MarksActionResult> {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getVerifiedSession("admin");
+  if (!session) {
     return { error: "Only administrators can approve marks." };
   }
 
@@ -141,8 +209,8 @@ export async function publishClassReportCardsAction(
   classId: string,
   sectionId: string
 ): Promise<MarksActionResult> {
-  const session = await getSession();
-  if (!session || session.role !== "admin") {
+  const session = await getVerifiedSession("admin");
+  if (!session) {
     return { error: "Only administrators can publish report cards." };
   }
 

@@ -1,5 +1,5 @@
 import { unstable_noStore as noStore } from "next/cache";
-import { getSession } from "@/lib/auth/session";
+import { getVerifiedSession } from "@/lib/auth/active-session";
 import {
   getClasses,
   getDb,
@@ -20,7 +20,7 @@ export default async function TeacherMarksFillingSheetsPage({
 }) {
   noStore();
   invalidateDbCache();
-  const session = await getSession();
+  const session = await getVerifiedSession();
   const db = await getDb();
   const allClasses = await getClasses();
   const currentSession = await getCurrentAcademicSession();
@@ -28,10 +28,20 @@ export default async function TeacherMarksFillingSheetsPage({
 
   const assignments = await getTeacherAssignments(session?.userId);
   const assignedClassIds = new Set(assignments.map((a) => a.classId));
+  if (session?.role === "admin") {
+    allClasses.forEach((c) => assignedClassIds.add(c.id));
+  }
 
-  let classesToShow = allClasses.filter((c) => assignedClassIds.has(c.id));
+  const classesToShow = allClasses.filter((c) => assignedClassIds.has(c.id));
   if (classesToShow.length === 0) {
-    classesToShow = allClasses.slice(0, 1);
+    return (
+      <div className="bg-white rounded-xl border border-slate-200 p-8 text-center shadow-xs">
+        <h1 className="text-base font-bold text-[#0f2537] font-serif">No Marks Sheets Available</h1>
+        <p className="text-xs text-slate-500 mt-1">
+          You have not been assigned to any class yet. Contact the School Administrator for access.
+        </p>
+      </div>
+    );
   }
 
   const allClassSubjects = [];
@@ -40,14 +50,16 @@ export default async function TeacherMarksFillingSheetsPage({
     allClassSubjects.push(...cs);
   }
 
+  const requestedClassId = params.classId && assignedClassIds.has(params.classId) ? params.classId : undefined;
+
   return (
     <MarksFillingSheetClient
       classes={classesToShow}
-      students={db.students.filter((s) => s.isActive)}
+      students={db.students.filter((s) => s.isActive && assignedClassIds.has(s.classId))}
       classSubjects={allClassSubjects}
       sessionLabel={currentSession.name}
       isAdmin={false}
-      initialClassId={params.classId || classesToShow[0]?.id}
+      initialClassId={requestedClassId || classesToShow[0]?.id}
     />
   );
 }

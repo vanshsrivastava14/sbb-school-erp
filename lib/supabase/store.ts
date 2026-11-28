@@ -295,10 +295,84 @@ export async function syncStudentToSupabase(st: Student): Promise<void> {
     is_active: st.isActive,
   };
 
+  const { error } = await supabase.from("students").upsert(row, { onConflict: "id" });
+  if (error) {
+    console.error("Supabase student sync error:", error);
+    throw new Error(`Failed to save student to database: ${error.message}`);
+  }
+}
+
+export async function syncStudentsBatchToSupabase(students: Student[]): Promise<void> {
+  if (!isSupabaseConfigured || !supabase || students.length === 0) return;
+
+  const rows = students.map((st) => ({
+    id: st.id,
+    admission_no: st.admissionNo,
+    roll_no: st.rollNo,
+    student_name: st.studentName,
+    gender: st.gender,
+    dob: st.dob,
+    doa: st.doa,
+    aadhar_no: st.aadharNo,
+    father_name: st.fatherName,
+    mother_name: st.motherName,
+    mobile: st.mobile,
+    address: st.address,
+    religion: st.religion,
+    caste_category: st.casteCategory,
+    student_type: st.studentType,
+    class_id: st.classId,
+    section_id: st.sectionId,
+    academic_session_id: st.academicSessionId,
+    photo_url: st.photoUrl,
+    is_active: st.isActive,
+  }));
+
+  const { error } = await supabase.from("students").upsert(rows, { onConflict: "admission_no" });
+  if (error) {
+    console.error("Supabase bulk students sync error:", error);
+    throw new Error(`Failed to sync students to database: ${error.message}`);
+  }
+}
+
+export async function syncClassSubjectToSupabase(cs: ClassSubject): Promise<void> {
+  if (!isSupabaseConfigured || !supabase) return;
+
+  const { error } = await supabase.from("class_subjects").upsert(
+    {
+      id: cs.id,
+      class_id: cs.classId,
+      subject_id: cs.subjectId,
+      max_ut1: cs.maxUt1,
+      max_half_yearly: cs.maxHalfYearly,
+      max_ut2: cs.maxUt2,
+      max_annual: cs.maxAnnual,
+      order_index: cs.orderIndex,
+    },
+    { onConflict: "class_id,subject_id" }
+  );
+  if (error) {
+    console.error("Supabase class_subjects sync error:", error);
+    throw new Error(`Failed to save class subject: ${error.message}`);
+  }
+}
+
+export async function syncAuditLogToSupabase(log: AuditLog): Promise<void> {
+  if (!isSupabaseConfigured || !supabase) return;
+
   try {
-    await supabase.from("students").upsert(row, { onConflict: "id" });
+    await supabase.from("audit_logs").insert({
+      id: log.id,
+      user_id: log.userId || null,
+      user_name: log.userName,
+      action: log.action,
+      entity: log.entity,
+      entity_id: log.entityId,
+      details: log.details,
+      created_at: log.timestamp,
+    });
   } catch (err) {
-    console.error("Supabase student sync error:", err);
+    console.error("Supabase audit_logs sync error:", err);
   }
 }
 

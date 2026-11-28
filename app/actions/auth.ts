@@ -38,7 +38,12 @@ export async function loginAction(prevState: LoginResult | undefined, formData: 
 
   await logAudit(user.id, user.fullName, "USER_LOGIN", "users", user.id, `User logged in with role: ${user.role}`);
 
-  if (redirectPath && redirectPath.startsWith("/")) {
+  if (
+    redirectPath &&
+    redirectPath.startsWith("/") &&
+    !redirectPath.startsWith("//") &&
+    !redirectPath.startsWith("/\\")
+  ) {
     redirect(redirectPath);
   } else if (user.role === "admin") {
     redirect("/admin");

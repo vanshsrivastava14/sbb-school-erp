@@ -1,10 +1,8 @@
 import { unstable_noStore as noStore } from "next/cache";
-import { getSession } from "@/lib/auth/session";
+import { getVerifiedSession } from "@/lib/auth/active-session";
 import {
   getDb,
   getTeacherAssignments,
-  getClasses,
-  getStudents,
   getClassSubjects,
   getCurrentAcademicSession,
   invalidateDbCache,
@@ -21,27 +19,35 @@ export default async function TeacherMarksPage({
 }) {
   noStore();
   invalidateDbCache();
-  const session = await getSession();
+  const session = await getVerifiedSession();
   const db = await getDb();
   const currentSession = await getCurrentAcademicSession();
 
   const params = await searchParams;
   const assignments = await getTeacherAssignments(session?.userId);
 
-  // If admin is viewing, allow all classes; if teacher, show assigned classes
-  let accessibleClassIds = new Set<string>();
+  // If admin is viewing, allow all classes; if teacher, show only assigned classes
+  const accessibleClassIds = new Set<string>();
   if (session?.role === "admin") {
     db.classes.forEach((c) => accessibleClassIds.add(c.id));
   } else {
     assignments.forEach((a) => accessibleClassIds.add(a.classId));
-    // Default to at least class-lkg if none assigned
-    if (accessibleClassIds.size === 0) {
-      accessibleClassIds.add("class-lkg");
-    }
   }
 
   const assignedClasses = db.classes.filter((c) => accessibleClassIds.has(c.id));
+  if (assignedClasses.length === 0) {
+    return (
+      <div className="bg-white rounded-xl border border-slate-200 p-8 text-center shadow-xs">
+        <h1 className="text-base font-bold text-[#0f2537] font-serif">No Classes Assigned</h1>
+        <p className="text-xs text-slate-500 mt-1">
+          You have not been assigned to any class yet. Please contact the School Administrator to assign your class.
+        </p>
+      </div>
+    );
+  }
+
   const allStudents = db.students.filter((s) => accessibleClassIds.has(s.classId) && s.isActive);
+  const accessibleStudentIds = new Set(allStudents.map((s) => s.id));
 
   // Load class subjects for all accessible classes
   const classSubjectsWithDetails = [];
@@ -50,7 +56,9 @@ export default async function TeacherMarksPage({
     classSubjectsWithDetails.push(...cs);
   }
 
-  const existingMarks = db.marks.filter((m) => m.academicSessionId === currentSession.id);
+  const existingMarks = db.marks.filter(
+    (m) => m.academicSessionId === currentSession.id && accessibleStudentIds.has(m.studentId)
+  );
 
   return (
     <TeacherMarksEntryClient

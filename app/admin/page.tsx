@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { unstable_noStore as noStore } from "next/cache";
 import {
   Users,
   GraduationCap,
@@ -12,22 +13,28 @@ import {
   TrendingUp,
   Award,
 } from "lucide-react";
-import { getDb } from "@/lib/db/store";
+import { getDb, getCurrentAcademicSession, invalidateDbCache } from "@/lib/db/store";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function AdminDashboardPage() {
+  noStore();
+  invalidateDbCache();
   const db = await getDb();
-  const currentSession = db.academicSessions.find((s) => s.isCurrent)?.name || "2025-2026";
+  const currentSessionObj = await getCurrentAcademicSession();
+  const currentSession = currentSessionObj?.name || "2026-2027";
 
   const totalStudents = db.students.filter((s) => s.isActive).length;
   const totalClasses = db.classes.length;
   const totalSections = db.sections.length;
   const totalTeachers = db.users.filter((u) => u.role === "teacher" && u.isActive).length;
 
-  const marksEntries = db.marks.filter((m) => m.academicSessionId.includes("2025-2026"));
+  const marksEntries = db.marks.filter((m) => m.academicSessionId === currentSessionObj.id);
   const pendingSubmissions = marksEntries.filter((m) => m.status === "submitted").length;
   const draftMarks = marksEntries.filter((m) => m.status === "draft").length;
   const publishedMarks = marksEntries.filter((m) => m.status === "published").length;
-  const totalReportCards = db.reportCards.length;
+  const totalReportCards = db.reportCards.filter((rc) => rc.academicSessionId === currentSessionObj.id).length;
 
   return (
     <div className="space-y-6">
@@ -68,7 +75,7 @@ export default async function AdminDashboardPage() {
             </div>
           </div>
           <p className="text-2xl font-extrabold text-[#0f2537]">{totalStudents}</p>
-          <p className="text-[11px] text-slate-400 mt-1">Active across all 12 classes</p>
+          <p className="text-[11px] text-slate-400 mt-1">Active across all {totalClasses} classes</p>
         </div>
 
         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
