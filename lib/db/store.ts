@@ -36,6 +36,10 @@ import {
   syncClassToSupabase,
   syncTeacherAssignmentToSupabase,
   syncUserToSupabase,
+  deleteUserFromSupabase,
+  deleteClassTeacherAssignmentsFromSupabase,
+  deleteTeacherClassTeacherRolesFromSupabase,
+  deleteTeacherAssignmentFromSupabase,
 } from "../supabase/store";
 
 export interface DatabaseState {
@@ -181,13 +185,17 @@ export async function getAllUsers(): Promise<User[]> {
 }
 
 export async function createUser(user: User): Promise<User> {
+  if (isSupabaseConfigured) {
+    invalidateDbCache();
+  }
   const db = await getDb();
   if (db.users.some((u) => u.email.toLowerCase() === user.email.toLowerCase().trim())) {
     throw new Error(`User with email '${user.email}' already exists.`);
   }
+  await syncUserToSupabase(user);
   db.users.push(user);
+  invalidateDbCache();
   await saveDb(db);
-  syncUserToSupabase(user).catch(console.error);
   return user;
 }
 
@@ -233,9 +241,11 @@ export async function updateUser(id: string, updates: Partial<User>): Promise<Us
 }
 
 export async function deleteUser(id: string): Promise<void> {
+  await deleteUserFromSupabase(id);
   const db = await getDb();
   db.users = db.users.filter((u) => u.id !== id);
   db.teacherAssignments = db.teacherAssignments.filter((ta) => ta.teacherId !== id);
+  invalidateDbCache();
   await saveDb(db);
 }
 
@@ -290,6 +300,7 @@ export async function addClassSubject(cs: ClassSubject): Promise<ClassSubject> {
 }
 
 export async function setClassTeacher(classId: string, sectionId: string, teacherId: string): Promise<void> {
+  await deleteClassTeacherAssignmentsFromSupabase(classId);
   const db = await getDb();
   const actualSectionId = db.sections.find((s) => s.classId === classId)?.id || sectionId;
   // Remove existing class teacher assignment for this class
@@ -308,6 +319,16 @@ export async function setClassTeacher(classId: string, sectionId: string, teache
     db.teacherAssignments.push(newAssignment);
     await syncTeacherAssignmentToSupabase(newAssignment);
   }
+  invalidateDbCache();
+  await saveDb(db);
+}
+
+export async function clearTeacherClassTeacherRole(teacherId: string): Promise<void> {
+  await deleteTeacherClassTeacherRolesFromSupabase(teacherId);
+  const db = await getDb();
+  db.teacherAssignments = db.teacherAssignments.filter(
+    (ta) => !(ta.teacherId === teacherId && ta.isClassTeacher)
+  );
   invalidateDbCache();
   await saveDb(db);
 }
@@ -351,19 +372,41 @@ export async function getTeacherAssignments(teacherId?: string): Promise<Teacher
 }
 
 export async function assignTeacher(assignment: TeacherAssignment): Promise<TeacherAssignment> {
+  if (assignment.isClassTeacher) {
+    await setClassTeacher(assignment.classId, assignment.sectionId, assignment.teacherId);
+    return assignment;
+  }
+
   const db = await getDb();
+  const actualSectionId = db.sections.find((s) => s.classId === assignment.classId)?.id || assignment.sectionId;
+  const normalizedAssignment: TeacherAssignment = {
+    ...assignment,
+    sectionId: actualSectionId,
+  };
+
   db.teacherAssignments = db.teacherAssignments.filter(
     (ta) =>
       !(
-        ta.teacherId === assignment.teacherId &&
-        ta.classId === assignment.classId &&
-        ta.sectionId === assignment.sectionId &&
-        ta.subjectId === assignment.subjectId
+        ta.teacherId === normalizedAssignment.teacherId &&
+        ta.classId === normalizedAssignment.classId &&
+        ta.sectionId === normalizedAssignment.sectionId &&
+        ta.subjectId === normalizedAssignment.subjectId &&
+        !ta.isClassTeacher
       )
   );
-  db.teacherAssignments.push(assignment);
+  db.teacherAssignments.push(normalizedAssignment);
+  await syncTeacherAssignmentToSupabase(normalizedAssignment);
+  invalidateDbCache();
   await saveDb(db);
-  return assignment;
+  return normalizedAssignment;
+}
+
+export async function removeTeacherAssignment(assignmentId: string): Promise<void> {
+  await deleteTeacherAssignmentFromSupabase(assignmentId);
+  const db = await getDb();
+  db.teacherAssignments = db.teacherAssignments.filter((ta) => ta.id !== assignmentId);
+  invalidateDbCache();
+  await saveDb(db);
 }
 
 // -------------------------------------------------------------

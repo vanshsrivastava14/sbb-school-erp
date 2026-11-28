@@ -1639,17 +1639,6 @@
       "updatedAt": "2026-11-10T05:48:45.616694+00:00"
     },
     {
-      "id": "user-teacher-swati",
-      "email": "swati@sbbschool.com",
-      "passwordHash": "$2b$10$hRaGyMc7lr1Hrm3atdC9feDA7svkCfl8y84NcEPexVWix1qFTjRWO",
-      "fullName": "Swati (Class Teacher)",
-      "role": "teacher",
-      "phone": "9792066753",
-      "isActive": true,
-      "createdAt": "2026-11-10T05:48:45.616694+00:00",
-      "updatedAt": "2026-11-10T05:48:45.616694+00:00"
-    },
-    {
       "id": "user-teacher-sunita",
       "email": "sunita@sbbschool.com",
       "passwordHash": "$2b$10$hRaGyMc7lr1Hrm3atdC9feDA7svkCfl8y84NcEPexVWix1qFTjRWO",
@@ -1771,16 +1760,6 @@
       "updatedAt": "2026-11-10T07:11:11.411+00:00"
     },
     {
-      "id": "user-teacher-8hm",
-      "email": "class8hm@sbbschool.com",
-      "passwordHash": "$2b$10$hRaGyMc7lr1Hrm3atdC9feDA7svkCfl8y84NcEPexVWix1qFTjRWO",
-      "fullName": "Class VIII (H.M) Teacher",
-      "role": "teacher",
-      "isActive": true,
-      "createdAt": "2026-11-12T08:30:00.000Z",
-      "updatedAt": "2026-11-12T08:30:00.000Z"
-    },
-    {
       "id": "user-teacher-9hm",
       "email": "class9hm@sbbschool.com",
       "passwordHash": "$2b$10$hRaGyMc7lr1Hrm3atdC9feDA7svkCfl8y84NcEPexVWix1qFTjRWO",
@@ -1807,14 +1786,6 @@
       "teacherId": "user-teacher-anjali",
       "classId": "class-pn",
       "sectionId": "sec-pn-a",
-      "subjectId": null,
-      "isClassTeacher": true
-    },
-    {
-      "id": "assign-user-teacher-swati-class-lkg",
-      "teacherId": "user-teacher-swati",
-      "classId": "class-lkg",
-      "sectionId": "sec-lkg-a",
       "subjectId": null,
       "isClassTeacher": true
     },
@@ -1887,14 +1858,6 @@
       "teacherId": "user-teacher-rekha",
       "classId": "class-8",
       "sectionId": "sec-8-a",
-      "subjectId": null,
-      "isClassTeacher": true
-    },
-    {
-      "id": "assign-user-teacher-8hm-class-8-hm",
-      "teacherId": "user-teacher-8hm",
-      "classId": "class-8-hm",
-      "sectionId": "sec-8hm-a",
       "subjectId": null,
       "isClassTeacher": true
     },

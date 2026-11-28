@@ -340,6 +340,50 @@ export async function syncTeacherAssignmentToSupabase(ta: TeacherAssignment): Pr
   }
 }
 
+export async function deleteClassTeacherAssignmentsFromSupabase(classId: string): Promise<void> {
+  if (!isSupabaseConfigured || !supabase) return;
+
+  const { error } = await supabase
+    .from("teacher_assignments")
+    .delete()
+    .eq("class_id", classId)
+    .eq("is_class_teacher", true);
+
+  if (error) {
+    console.error("Supabase class teacher assignment delete error:", error);
+    throw new Error(`Failed to clear previous class teacher assignment: ${error.message}`);
+  }
+}
+
+export async function deleteTeacherClassTeacherRolesFromSupabase(teacherId: string): Promise<void> {
+  if (!isSupabaseConfigured || !supabase) return;
+
+  const { error } = await supabase
+    .from("teacher_assignments")
+    .delete()
+    .eq("teacher_id", teacherId)
+    .eq("is_class_teacher", true);
+
+  if (error) {
+    console.error("Supabase teacher role clear error:", error);
+    throw new Error(`Failed to clear teacher class assignment: ${error.message}`);
+  }
+}
+
+export async function deleteTeacherAssignmentFromSupabase(assignmentId: string): Promise<void> {
+  if (!isSupabaseConfigured || !supabase) return;
+
+  const { error } = await supabase
+    .from("teacher_assignments")
+    .delete()
+    .eq("id", assignmentId);
+
+  if (error) {
+    console.error("Supabase assignment delete error:", error);
+    throw new Error(`Failed to remove teacher assignment: ${error.message}`);
+  }
+}
+
 function mapSupabaseUser(u: {
   id: string;
   email: string;
@@ -439,6 +483,43 @@ export async function syncUserToSupabase(user: User): Promise<void> {
 
 export async function deleteUserFromSupabase(userId: string): Promise<void> {
   if (!isSupabaseConfigured || !supabase) return;
+
+  // Clear foreign-key references in marks & audit_logs so user deletion succeeds cleanly
+  const { error: marksEnteredErr } = await supabase
+    .from("marks")
+    .update({ entered_by: null })
+    .eq("entered_by", userId);
+  if (marksEnteredErr) {
+    console.error("Supabase marks.entered_by nullify error:", marksEnteredErr);
+    throw new Error(`Failed to unlink marks entered by user: ${marksEnteredErr.message}`);
+  }
+
+  const { error: marksReviewedErr } = await supabase
+    .from("marks")
+    .update({ reviewed_by: null })
+    .eq("reviewed_by", userId);
+  if (marksReviewedErr) {
+    console.error("Supabase marks.reviewed_by nullify error:", marksReviewedErr);
+    throw new Error(`Failed to unlink marks reviewed by user: ${marksReviewedErr.message}`);
+  }
+
+  const { error: auditErr } = await supabase
+    .from("audit_logs")
+    .update({ user_id: null })
+    .eq("user_id", userId);
+  if (auditErr) {
+    console.error("Supabase audit_logs.user_id nullify error:", auditErr);
+    throw new Error(`Failed to unlink audit logs for user: ${auditErr.message}`);
+  }
+
+  const { error: assignErr } = await supabase
+    .from("teacher_assignments")
+    .delete()
+    .eq("teacher_id", userId);
+  if (assignErr) {
+    console.error("Supabase teacher_assignments delete error:", assignErr);
+    throw new Error(`Failed to remove teacher assignments: ${assignErr.message}`);
+  }
 
   const { error } = await supabase.from("users").delete().eq("id", userId);
   if (error) {

@@ -2,10 +2,21 @@
 
 import { revalidatePath } from "next/cache";
 import { getSession, createSessionCookie } from "@/lib/auth/session";
-import { createUser, updateUser, deleteUser, assignTeacher, setClassTeacher, logAudit, getAllUsers, getTeacherAssignments } from "@/lib/db/store";
+import {
+  createUser,
+  updateUser,
+  deleteUser,
+  assignTeacher,
+  setClassTeacher,
+  clearTeacherClassTeacherRole,
+  removeTeacherAssignment,
+  logAudit,
+  getAllUsers,
+  getTeacherAssignments,
+  getUserById,
+} from "@/lib/db/store";
 import { hashPassword, verifyPassword } from "@/lib/auth/passwords";
-import { getUserById } from "@/lib/db/store";
-import { User, TeacherAssignment } from "@/lib/db/types";
+import { User, UserRole, TeacherAssignment } from "@/lib/db/types";
 
 export async function createTeacherAction(formData: FormData) {
   const session = await getSession();
@@ -17,6 +28,9 @@ export async function createTeacherAction(formData: FormData) {
   const email = (formData.get("email") as string)?.trim().toLowerCase();
   const password = (formData.get("password") as string)?.trim();
   const phone = (formData.get("phone") as string)?.trim();
+  const rawRole = (formData.get("role") as string)?.trim();
+  const role: UserRole = rawRole === "admin" ? "admin" : "teacher";
+  const classId = (formData.get("classId") as string)?.trim() || "";
 
   if (!fullName || !email || !password) {
     return { error: "Name, email, and password are required." };
@@ -25,11 +39,11 @@ export async function createTeacherAction(formData: FormData) {
   try {
     const passwordHash = await hashPassword(password);
     const user: User = {
-      id: `user-teacher-${Date.now()}`,
+      id: `user-${role}-${Date.now()}`,
       email,
       fullName,
       passwordHash,
-      role: "teacher",
+      role,
       phone: phone || "9451275030",
       isActive: true,
       createdAt: new Date().toISOString(),
@@ -37,17 +51,28 @@ export async function createTeacherAction(formData: FormData) {
 
     await createUser(user);
 
+    if (classId) {
+      const sectionId = `sec-${classId.replace("class-", "")}-a`;
+      await setClassTeacher(classId, sectionId, user.id);
+    }
+
     await logAudit(
       session.userId,
       session.fullName,
       "CREATE_TEACHER",
       "users",
       user.id,
-      `Created teacher account: ${fullName} (${email})`
+      `Created ${role} account: ${fullName} (${email})${classId ? ` [Assigned Class Teacher: ${classId}]` : ""}`
     );
 
     revalidatePath("/admin/teachers");
-    return { success: true, message: `Teacher ${fullName} created successfully.` };
+    revalidatePath("/admin/classes");
+    revalidatePath("/teacher");
+    revalidatePath("/");
+    return {
+      success: true,
+      message: `${role === "admin" ? "Admin" : "Teacher"} ${fullName} created${classId ? " and assigned" : ""} successfully.`,
+    };
   } catch (err: any) {
     return { error: err.message || "Failed to create teacher account." };
   }
@@ -90,6 +115,9 @@ export async function assignTeacherAction(formData: FormData) {
     );
 
     revalidatePath("/admin/teachers");
+    revalidatePath("/admin/classes");
+    revalidatePath("/teacher");
+    revalidatePath("/");
     return { success: true, message: "Class assignment updated." };
   } catch (err: any) {
     return { error: err.message || "Failed to update teacher assignment." };
@@ -189,19 +217,28 @@ export async function updateTeacherAction(formData: FormData) {
   const email = (formData.get("email") as string)?.trim().toLowerCase();
   const phone = (formData.get("phone") as string)?.trim();
   const password = (formData.get("password") as string)?.trim();
-  const classId = formData.get("classId") as string;
+  const rawRole = (formData.get("role") as string)?.trim();
+  const role: UserRole | undefined = rawRole === "admin" || rawRole === "teacher" ? rawRole : undefined;
+  const hasClassField = formData.has("classId");
+  const classId = (formData.get("classId") as string)?.trim() || "";
   const isActive = formData.get("isActive") === "true" || formData.get("isActive") === "on";
 
   if (!teacherId || !fullName || !email) {
     return { error: "Teacher ID, name, and username/email are required." };
   }
 
+  if (teacherId === session.userId && role === "teacher") {
+    return { error: "You cannot change your own active admin role to teacher." };
+  }
+
   try {
+    const existingUser = await getUserById(teacherId);
     const updates: Partial<User> = {
       fullName,
       email,
       phone: phone || undefined,
       isActive,
+      ...(role ? { role } : {}),
     };
 
     if (password && password.length >= 6) {
@@ -212,11 +249,18 @@ export async function updateTeacherAction(formData: FormData) {
 
     await updateUser(teacherId, updates);
 
-    // If class assignment is provided, update class teacher assignment
-    if (classId) {
-      const sectionId = `sec-${classId.replace("class-", "")}-a`;
-      await setClassTeacher(classId, sectionId, teacherId);
+    if (hasClassField) {
+      await clearTeacherClassTeacherRole(teacherId);
+      if (classId) {
+        const sectionId = `sec-${classId.replace("class-", "")}-a`;
+        await setClassTeacher(classId, sectionId, teacherId);
+      }
     }
+
+    const roleChangedNote =
+      role && existingUser && existingUser.role !== role
+        ? ` [Role: ${existingUser.role} -> ${role}]`
+        : "";
 
     await logAudit(
       session.userId,
@@ -224,10 +268,11 @@ export async function updateTeacherAction(formData: FormData) {
       "UPDATE_TEACHER",
       "users",
       teacherId,
-      `Updated teacher account: ${fullName} (${email})${password ? " [Password Reset]" : ""}`
+      `Updated account: ${fullName} (${email})${roleChangedNote}${password ? " [Password Reset]" : ""}`
     );
 
     revalidatePath("/admin/teachers");
+    revalidatePath("/admin/classes");
     revalidatePath("/login");
     revalidatePath("/teacher");
     revalidatePath("/");
@@ -235,7 +280,7 @@ export async function updateTeacherAction(formData: FormData) {
       success: true,
       message: password
         ? `Account and password for ${fullName} updated successfully.`
-        : `Teacher account for ${fullName} updated successfully.`,
+        : `Account for ${fullName} updated successfully.`,
     };
   } catch (err: any) {
     return { error: err.message || "Failed to update teacher account." };
@@ -253,7 +298,26 @@ export async function deleteTeacherAction(formData: FormData) {
     return { error: "Teacher ID is required." };
   }
 
+  if (teacherId === session.userId) {
+    return { error: "You cannot delete your own active admin account." };
+  }
+
   try {
+    const targetUser = await getUserById(teacherId);
+    if (!targetUser) {
+      return { error: "Account not found." };
+    }
+
+    if (targetUser.role === "admin") {
+      const allUsers = await getAllUsers();
+      const remainingAdmins = allUsers.filter(
+        (u) => u.role === "admin" && u.isActive && u.id !== teacherId
+      );
+      if (remainingAdmins.length === 0) {
+        return { error: "Cannot delete the last active admin account." };
+      }
+    }
+
     await deleteUser(teacherId);
     await logAudit(
       session.userId,
@@ -261,11 +325,44 @@ export async function deleteTeacherAction(formData: FormData) {
       "DELETE_TEACHER",
       "users",
       teacherId,
-      `Removed teacher account: ${teacherId}`
+      `Deleted ${targetUser.role} account: ${targetUser.fullName} (${targetUser.email})`
     );
     revalidatePath("/admin/teachers");
-    return { success: true, message: "Teacher account removed." };
+    revalidatePath("/admin/classes");
+    revalidatePath("/teacher");
+    revalidatePath("/");
+    return { success: true, message: `Account for ${targetUser.fullName} deleted.` };
   } catch (err: any) {
     return { error: err.message || "Failed to delete teacher account." };
+  }
+}
+
+export async function removeTeacherAssignmentAction(formData: FormData) {
+  const session = await getSession();
+  if (!session || session.role !== "admin") {
+    return { error: "Unauthorized." };
+  }
+
+  const assignmentId = formData.get("assignmentId") as string;
+  if (!assignmentId) {
+    return { error: "Assignment ID is required." };
+  }
+
+  try {
+    await removeTeacherAssignment(assignmentId);
+    await logAudit(
+      session.userId,
+      session.fullName,
+      "REMOVE_TEACHER_ASSIGNMENT",
+      "teacher_assignments",
+      assignmentId,
+      `Removed teacher assignment: ${assignmentId}`
+    );
+    revalidatePath("/admin/teachers");
+    revalidatePath("/admin/classes");
+    revalidatePath("/teacher");
+    return { success: true, message: "Assignment removed." };
+  } catch (err: any) {
+    return { error: err.message || "Failed to remove assignment." };
   }
 }
