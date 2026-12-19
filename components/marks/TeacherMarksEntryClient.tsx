@@ -492,10 +492,10 @@ export default function TeacherMarksEntryClient({
                       <tr>
                         <th className="py-2.5 px-3">Subject</th>
                         <th className="py-2.5 px-2 text-center">U.T-1 (25)</th>
-                        <th className="py-2.5 px-2 text-center">Half Yearly (100/50)</th>
+                        <th className="py-2.5 px-2 text-center">Half Yearly (100)</th>
                         <th className="py-2.5 px-2 text-center bg-slate-200/50">Term-1 (125)</th>
                         <th className="py-2.5 px-2 text-center">U.T-2 (25)</th>
-                        <th className="py-2.5 px-2 text-center">Annual Exam (100/50)</th>
+                        <th className="py-2.5 px-2 text-center">Annual Exam (100)</th>
                         <th className="py-2.5 px-2 text-center bg-slate-200/50">Term-2 (125)</th>
                         <th className="py-2.5 px-2 text-center bg-amber-100/50 font-bold">Grand Total</th>
                         <th className="py-2.5 px-2 text-center">Grade</th>
