@@ -231,9 +231,9 @@ INSERT INTO subjects (id, name, code, type) VALUES ('subj-rhy', 'RHYMES', 'RHY',
 -- CLASS SUBJECTS
 INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-2-hin', 'class-2', 'subj-hin', 25, 100, 25, 100, 1) ON CONFLICT (id) DO NOTHING;
 INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-9-hin', 'class-9', 'subj-hin', 25, 100, 25, 100, 1) ON CONFLICT (id) DO NOTHING;
-INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-lkg-gk', 'class-lkg', 'subj-gk', 25, 50, 25, 50, 1) ON CONFLICT (id) DO NOTHING;
-INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-ukg-gk', 'class-ukg', 'subj-gk', 25, 50, 25, 50, 1) ON CONFLICT (id) DO NOTHING;
-INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-pn-gk', 'class-pn', 'subj-gk', 25, 50, 25, 50, 1) ON CONFLICT (id) DO NOTHING;
+INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-lkg-gk', 'class-lkg', 'subj-gk', 25, 100, 25, 100, 1) ON CONFLICT (id) DO NOTHING;
+INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-ukg-gk', 'class-ukg', 'subj-gk', 25, 100, 25, 100, 1) ON CONFLICT (id) DO NOTHING;
+INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-pn-gk', 'class-pn', 'subj-gk', 25, 100, 25, 100, 1) ON CONFLICT (id) DO NOTHING;
 INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-4-hin', 'class-4', 'subj-hin', 25, 100, 25, 100, 1) ON CONFLICT (id) DO NOTHING;
 INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-6-hin', 'class-6', 'subj-hin', 25, 100, 25, 100, 1) ON CONFLICT (id) DO NOTHING;
 INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-8-hin', 'class-8', 'subj-hin', 25, 100, 25, 100, 1) ON CONFLICT (id) DO NOTHING;
@@ -313,15 +313,15 @@ INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, 
 INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-4-sst', 'class-4', 'subj-sst', 25, 100, 25, 100, 7) ON CONFLICT (id) DO NOTHING;
 INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-ukg-rhy', 'class-ukg', 'subj-rhy', 0, 0, 0, 0, 7) ON CONFLICT (id) DO NOTHING;
 INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-lkg-urdu', 'class-lkg', 'subj-urdu', 0, 0, 0, 0, 7) ON CONFLICT (id) DO NOTHING;
-INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-4-gk', 'class-4', 'subj-gk', 25, 50, 25, 50, 8) ON CONFLICT (id) DO NOTHING;
-INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-3-gk', 'class-3', 'subj-gk', 25, 50, 25, 50, 8) ON CONFLICT (id) DO NOTHING;
+INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-4-gk', 'class-4', 'subj-gk', 25, 100, 25, 100, 8) ON CONFLICT (id) DO NOTHING;
+INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-3-gk', 'class-3', 'subj-gk', 25, 100, 25, 100, 8) ON CONFLICT (id) DO NOTHING;
 INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-9-pt', 'class-9', 'subj-pt', 0, 0, 0, 0, 8) ON CONFLICT (id) DO NOTHING;
-INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-5-gk', 'class-5', 'subj-gk', 25, 50, 25, 50, 8) ON CONFLICT (id) DO NOTHING;
-INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-2-gk', 'class-2', 'subj-gk', 25, 50, 25, 50, 8) ON CONFLICT (id) DO NOTHING;
-INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-6-gk', 'class-6', 'subj-gk', 25, 50, 25, 50, 8) ON CONFLICT (id) DO NOTHING;
-INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-1-gk', 'class-1', 'subj-gk', 25, 50, 25, 50, 8) ON CONFLICT (id) DO NOTHING;
-INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-7-gk', 'class-7', 'subj-gk', 25, 50, 25, 50, 8) ON CONFLICT (id) DO NOTHING;
-INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-8-gk', 'class-8', 'subj-gk', 25, 50, 25, 50, 8) ON CONFLICT (id) DO NOTHING;
+INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-5-gk', 'class-5', 'subj-gk', 25, 100, 25, 100, 8) ON CONFLICT (id) DO NOTHING;
+INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-2-gk', 'class-2', 'subj-gk', 25, 100, 25, 100, 8) ON CONFLICT (id) DO NOTHING;
+INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-6-gk', 'class-6', 'subj-gk', 25, 100, 25, 100, 8) ON CONFLICT (id) DO NOTHING;
+INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-1-gk', 'class-1', 'subj-gk', 25, 100, 25, 100, 8) ON CONFLICT (id) DO NOTHING;
+INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-7-gk', 'class-7', 'subj-gk', 25, 100, 25, 100, 8) ON CONFLICT (id) DO NOTHING;
+INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-8-gk', 'class-8', 'subj-gk', 25, 100, 25, 100, 8) ON CONFLICT (id) DO NOTHING;
 INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-lkg-rhy', 'class-lkg', 'subj-rhy', 0, 0, 0, 0, 8) ON CONFLICT (id) DO NOTHING;
 INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-1-art', 'class-1', 'subj-art', 0, 0, 0, 0, 9) ON CONFLICT (id) DO NOTHING;
 INSERT INTO class_subjects (id, class_id, subject_id, max_ut1, max_half_yearly, max_ut2, max_annual, order_index) VALUES ('cs-class-6-art', 'class-6', 'subj-art', 0, 0, 0, 0, 9) ON CONFLICT (id) DO NOTHING;

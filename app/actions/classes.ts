@@ -61,7 +61,7 @@ export async function createClassAction(formData: FormData): Promise<ClassAction
           { code: "MAT", ut: 25, term: 100 },
           { code: "SCI", ut: 25, term: 100 },
           { code: "SST", ut: 25, term: 100 },
-          { code: "GK", ut: 25, term: 50 },
+          { code: "GK", ut: 25, term: 100 },
           { code: "ART", ut: 0, term: 0 },
           { code: "PT", ut: 0, term: 0 },
         ];

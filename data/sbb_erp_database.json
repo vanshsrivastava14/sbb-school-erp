@@ -290,9 +290,9 @@
       "classId": "class-lkg",
       "subjectId": "subj-gk",
       "maxUt1": 25,
-      "maxHalfYearly": 50,
+      "maxHalfYearly": 100,
       "maxUt2": 25,
-      "maxAnnual": 50,
+      "maxAnnual": 100,
       "orderIndex": 1
     },
     {
@@ -300,9 +300,9 @@
       "classId": "class-ukg",
       "subjectId": "subj-gk",
       "maxUt1": 25,
-      "maxHalfYearly": 50,
+      "maxHalfYearly": 100,
       "maxUt2": 25,
-      "maxAnnual": 50,
+      "maxAnnual": 100,
       "orderIndex": 1
     },
     {
@@ -310,9 +310,9 @@
       "classId": "class-pn",
       "subjectId": "subj-gk",
       "maxUt1": 25,
-      "maxHalfYearly": 50,
+      "maxHalfYearly": 100,
       "maxUt2": 25,
-      "maxAnnual": 50,
+      "maxAnnual": 100,
       "orderIndex": 1
     },
     {
@@ -1110,9 +1110,9 @@
       "classId": "class-4",
       "subjectId": "subj-gk",
       "maxUt1": 25,
-      "maxHalfYearly": 50,
+      "maxHalfYearly": 100,
       "maxUt2": 25,
-      "maxAnnual": 50,
+      "maxAnnual": 100,
       "orderIndex": 8
     },
     {
@@ -1120,9 +1120,9 @@
       "classId": "class-3",
       "subjectId": "subj-gk",
       "maxUt1": 25,
-      "maxHalfYearly": 50,
+      "maxHalfYearly": 100,
       "maxUt2": 25,
-      "maxAnnual": 50,
+      "maxAnnual": 100,
       "orderIndex": 8
     },
     {
@@ -1140,9 +1140,9 @@
       "classId": "class-5",
       "subjectId": "subj-gk",
       "maxUt1": 25,
-      "maxHalfYearly": 50,
+      "maxHalfYearly": 100,
       "maxUt2": 25,
-      "maxAnnual": 50,
+      "maxAnnual": 100,
       "orderIndex": 8
     },
     {
@@ -1150,9 +1150,9 @@
       "classId": "class-2",
       "subjectId": "subj-gk",
       "maxUt1": 25,
-      "maxHalfYearly": 50,
+      "maxHalfYearly": 100,
       "maxUt2": 25,
-      "maxAnnual": 50,
+      "maxAnnual": 100,
       "orderIndex": 8
     },
     {
@@ -1160,9 +1160,9 @@
       "classId": "class-6",
       "subjectId": "subj-gk",
       "maxUt1": 25,
-      "maxHalfYearly": 50,
+      "maxHalfYearly": 100,
       "maxUt2": 25,
-      "maxAnnual": 50,
+      "maxAnnual": 100,
       "orderIndex": 8
     },
     {
@@ -1170,9 +1170,9 @@
       "classId": "class-1",
       "subjectId": "subj-gk",
       "maxUt1": 25,
-      "maxHalfYearly": 50,
+      "maxHalfYearly": 100,
       "maxUt2": 25,
-      "maxAnnual": 50,
+      "maxAnnual": 100,
       "orderIndex": 8
     },
     {
@@ -1180,9 +1180,9 @@
       "classId": "class-7",
       "subjectId": "subj-gk",
       "maxUt1": 25,
-      "maxHalfYearly": 50,
+      "maxHalfYearly": 100,
       "maxUt2": 25,
-      "maxAnnual": 50,
+      "maxAnnual": 100,
       "orderIndex": 8
     },
     {
@@ -1190,9 +1190,9 @@
       "classId": "class-8",
       "subjectId": "subj-gk",
       "maxUt1": 25,
-      "maxHalfYearly": 50,
+      "maxHalfYearly": 100,
       "maxUt2": 25,
-      "maxAnnual": 50,
+      "maxAnnual": 100,
       "orderIndex": 8
     },
     {
@@ -1440,9 +1440,9 @@
       "classId": "class-8-hm",
       "subjectId": "subj-gk",
       "maxUt1": 25,
-      "maxHalfYearly": 50,
+      "maxHalfYearly": 100,
       "maxUt2": 25,
-      "maxAnnual": 50,
+      "maxAnnual": 100,
       "orderIndex": 8
     },
     {

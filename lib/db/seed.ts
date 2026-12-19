@@ -75,7 +75,7 @@ export async function getSeedData() {
   // Configure Class Subjects for Pre-Primary (PN, LKG, UKG) based on Report Card & Timetable
   const classSubjects: ClassSubject[] = [
     // LOWER K.G. (Matches Sample Report Card)
-    { id: "cs-lkg-gk", classId: "class-lkg", subjectId: "subj-gk", maxUt1: 25, maxHalfYearly: 50, maxUt2: 25, maxAnnual: 50, orderIndex: 1 },
+    { id: "cs-lkg-gk", classId: "class-lkg", subjectId: "subj-gk", maxUt1: 25, maxHalfYearly: 100, maxUt2: 25, maxAnnual: 100, orderIndex: 1 },
     { id: "cs-lkg-hin", classId: "class-lkg", subjectId: "subj-hin", maxUt1: 25, maxHalfYearly: 100, maxUt2: 25, maxAnnual: 100, orderIndex: 2 },
     { id: "cs-lkg-eng", classId: "class-lkg", subjectId: "subj-eng", maxUt1: 25, maxHalfYearly: 100, maxUt2: 25, maxAnnual: 100, orderIndex: 3 },
     { id: "cs-lkg-mat", classId: "class-lkg", subjectId: "subj-mat", maxUt1: 25, maxHalfYearly: 100, maxUt2: 25, maxAnnual: 100, orderIndex: 4 },
@@ -85,7 +85,7 @@ export async function getSeedData() {
     { id: "cs-lkg-rhy", classId: "class-lkg", subjectId: "subj-rhy", maxUt1: 0, maxHalfYearly: 0, maxUt2: 0, maxAnnual: 0, orderIndex: 8 },
 
     // PRE-NURSERY
-    { id: "cs-pn-gk", classId: "class-pn", subjectId: "subj-gk", maxUt1: 25, maxHalfYearly: 50, maxUt2: 25, maxAnnual: 50, orderIndex: 1 },
+    { id: "cs-pn-gk", classId: "class-pn", subjectId: "subj-gk", maxUt1: 25, maxHalfYearly: 100, maxUt2: 25, maxAnnual: 100, orderIndex: 1 },
     { id: "cs-pn-hin", classId: "class-pn", subjectId: "subj-hin", maxUt1: 25, maxHalfYearly: 100, maxUt2: 25, maxAnnual: 100, orderIndex: 2 },
     { id: "cs-pn-eng", classId: "class-pn", subjectId: "subj-eng", maxUt1: 25, maxHalfYearly: 100, maxUt2: 25, maxAnnual: 100, orderIndex: 3 },
     { id: "cs-pn-mat", classId: "class-pn", subjectId: "subj-mat", maxUt1: 25, maxHalfYearly: 100, maxUt2: 25, maxAnnual: 100, orderIndex: 4 },
@@ -94,7 +94,7 @@ export async function getSeedData() {
     { id: "cs-pn-rhy", classId: "class-pn", subjectId: "subj-rhy", maxUt1: 0, maxHalfYearly: 0, maxUt2: 0, maxAnnual: 0, orderIndex: 7 },
 
     // UPPER K.G.
-    { id: "cs-ukg-gk", classId: "class-ukg", subjectId: "subj-gk", maxUt1: 25, maxHalfYearly: 50, maxUt2: 25, maxAnnual: 50, orderIndex: 1 },
+    { id: "cs-ukg-gk", classId: "class-ukg", subjectId: "subj-gk", maxUt1: 25, maxHalfYearly: 100, maxUt2: 25, maxAnnual: 100, orderIndex: 1 },
     { id: "cs-ukg-hin", classId: "class-ukg", subjectId: "subj-hin", maxUt1: 25, maxHalfYearly: 100, maxUt2: 25, maxAnnual: 100, orderIndex: 2 },
     { id: "cs-ukg-eng", classId: "class-ukg", subjectId: "subj-eng", maxUt1: 25, maxHalfYearly: 100, maxUt2: 25, maxAnnual: 100, orderIndex: 3 },
     { id: "cs-ukg-mat", classId: "class-ukg", subjectId: "subj-mat", maxUt1: 25, maxHalfYearly: 100, maxUt2: 25, maxAnnual: 100, orderIndex: 4 },
@@ -113,7 +113,7 @@ export async function getSeedData() {
       { id: `cs-${cId}-sci`, classId: cId, subjectId: "subj-sci", maxUt1: 25, maxHalfYearly: 100, maxUt2: 25, maxAnnual: 100, orderIndex: 5 },
       { id: `cs-${cId}-com`, classId: cId, subjectId: "subj-com", maxUt1: 25, maxHalfYearly: 100, maxUt2: 25, maxAnnual: 100, orderIndex: 6 },
       { id: `cs-${cId}-sst`, classId: cId, subjectId: "subj-sst", maxUt1: 25, maxHalfYearly: 100, maxUt2: 25, maxAnnual: 100, orderIndex: 7 },
-      { id: `cs-${cId}-gk`, classId: cId, subjectId: "subj-gk", maxUt1: 25, maxHalfYearly: 50, maxUt2: 25, maxAnnual: 50, orderIndex: 8 },
+      { id: `cs-${cId}-gk`, classId: cId, subjectId: "subj-gk", maxUt1: 25, maxHalfYearly: 100, maxUt2: 25, maxAnnual: 100, orderIndex: 8 },
       { id: `cs-${cId}-art`, classId: cId, subjectId: "subj-art", maxUt1: 0, maxHalfYearly: 0, maxUt2: 0, maxAnnual: 0, orderIndex: 9 },
       { id: `cs-${cId}-pt`, classId: cId, subjectId: "subj-pt", maxUt1: 0, maxHalfYearly: 0, maxUt2: 0, maxAnnual: 0, orderIndex: 10 }
     );
@@ -129,7 +129,7 @@ export async function getSeedData() {
       { id: `cs-${cId}-sci`, classId: cId, subjectId: "subj-sci", maxUt1: 25, maxHalfYearly: 100, maxUt2: 25, maxAnnual: 100, orderIndex: 5 },
       { id: `cs-${cId}-sst`, classId: cId, subjectId: "subj-sst", maxUt1: 25, maxHalfYearly: 100, maxUt2: 25, maxAnnual: 100, orderIndex: 6 },
       { id: `cs-${cId}-com`, classId: cId, subjectId: "subj-com", maxUt1: 25, maxHalfYearly: 100, maxUt2: 25, maxAnnual: 100, orderIndex: 7 },
-      { id: `cs-${cId}-gk`, classId: cId, subjectId: "subj-gk", maxUt1: 25, maxHalfYearly: 50, maxUt2: 25, maxAnnual: 50, orderIndex: 8 },
+      { id: `cs-${cId}-gk`, classId: cId, subjectId: "subj-gk", maxUt1: 25, maxHalfYearly: 100, maxUt2: 25, maxAnnual: 100, orderIndex: 8 },
       { id: `cs-${cId}-art`, classId: cId, subjectId: "subj-art", maxUt1: 0, maxHalfYearly: 0, maxUt2: 0, maxAnnual: 0, orderIndex: 9 },
       { id: `cs-${cId}-pt`, classId: cId, subjectId: "subj-pt", maxUt1: 0, maxHalfYearly: 0, maxUt2: 0, maxAnnual: 0, orderIndex: 10 }
     );
