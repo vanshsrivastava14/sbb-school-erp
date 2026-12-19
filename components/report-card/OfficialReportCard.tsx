@@ -349,10 +349,10 @@ export default function OfficialReportCard({
                     </tr>
                     <tr className="bg-[#f0ede6] border-b border-slate-700 font-bold text-slate-800 text-[9px]">
                       <th className="border-r border-slate-700 py-0.5 px-1">U.T-1 (25)</th>
-                      <th className="border-r border-slate-700 py-0.5 px-1">HALF YEARLY (100/50)</th>
+                      <th className="border-r border-slate-700 py-0.5 px-1">HALF YEARLY (100)</th>
                       <th className="border-r border-slate-700 py-0.5 px-1 font-bold">Marks Obt. (125)</th>
                       <th className="border-r border-slate-700 py-0.5 px-1">U.T-2 (25)</th>
-                      <th className="border-r border-slate-700 py-0.5 px-1">ANNUAL EXAMINATION (100/50)</th>
+                      <th className="border-r border-slate-700 py-0.5 px-1">ANNUAL EXAMINATION (100)</th>
                       <th className="border-r border-slate-700 py-0.5 px-1 font-bold">Marks Obt. (125)</th>
                     </tr>
                   </thead>
